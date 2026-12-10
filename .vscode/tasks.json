@@ -1,0 +1,16 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run Cafe Billing App",
+			"type": "shell",
+			"command": "C:\\Users\\HP\\AppData\\Local\\Python\\pythoncore-3.15-64\\python.exe",
+			"args": [
+				"app.py"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
+}

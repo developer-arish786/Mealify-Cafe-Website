@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10110f">
+  <title>Mealify · Studio dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("cafe-theme") || "dark";</script>
+</head>
+<body class="admin-page">
+  <aside class="admin-sidebar">
+    <a class="brand" href="{{ url_for('admin_dashboard') }}"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><circle cx="20" cy="20" r="15.5"/><path d="M25.8 11.6c-7.9.4-12.1 4.1-12.1 9.2 0 3.8 2.8 6.7 6.3 6.7 5.2 0 8.5-6.1 5.8-15.9Z"/><path d="M15.2 25.3c2.6-3.8 5.8-6.8 9.5-9.2"/></svg></span><span class="brand-word">mealify<span class="brand-period">.</span></span></a>
+    <div class="side-label">WORKSPACE</div>
+    <a class="side-link active" href="#overview"><span>◫</span> Overview</a>
+    <a class="side-link" href="#inventory"><span>◈</span> Menu &amp; inventory</a>
+    <a class="side-link" href="#sales"><span>↗</span> Sales</a>
+    <a class="side-link" href="#payments"><span>₹</span> UPI payments</a>
+    <a class="side-link" href="#expenses"><span>⊕</span> Expenses</a>
+    <a class="side-link" href="#customers"><span>◎</span> Customers</a>
+    <div class="sidebar-bottom"><span class="admin-indicator"><i></i> ADMIN MODE</span><span class="sidebar-user">{{ signed_in_user.username }}</span></div>
+  </aside>
+  <main class="admin-main">
+    <header class="admin-topbar">
+      <div><span class="eyebrow">MEALIFY / STUDIO</span><h1>Good work, {{ signed_in_user.username }}<span class="accent-dot">.</span></h1></div>
+      <div class="topbar-actions">
+        <span class="today-label" id="today-label"></span>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">◐ <span>Theme</span></button>
+        <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button class="button button-quiet" type="submit">Sign out</button></form>
+      </div>
+    </header>
+    <div class="admin-content">
+      <section id="overview" class="dashboard-section">
+        <div class="section-heading admin-section-heading"><div><span class="eyebrow">THE BIG PICTURE</span><h2>At a glance<span class="accent-dot">.</span></h2></div><span class="period-pill" id="reporting-period">This year</span></div>
+        <div class="metric-grid">
+          <article class="metric-card"><span>MONTHLY REVENUE</span><strong id="metric-month-revenue">₹0</strong><small id="metric-month-orders">0 orders this month</small><span class="metric-icon">↗</span></article>
+          <article class="metric-card"><span>YEARLY REVENUE</span><strong id="metric-year-revenue">₹0</strong><small>Sales recorded this year</small><span class="metric-icon">◷</span></article>
+          <article class="metric-card"><span>GROSS PROFIT</span><strong id="metric-gross">₹0</strong><small>Revenue less item cost</small><span class="metric-icon">✳</span></article>
+          <article class="metric-card metric-highlight"><span>NET PROFIT</span><strong id="metric-net">₹0</strong><small>After recorded expenses</small><span class="metric-icon">⌁</span></article>
+          <article class="metric-card"><span>YEARLY EXPENSES</span><strong id="metric-expenses">₹0</strong><small id="metric-month-expenses">₹0 this month</small><span class="metric-icon">↘</span></article>
+        </div>
+        <div class="chart-grid">
+          <article class="surface chart-card chart-wide"><div class="card-heading"><div><span class="eyebrow">PERFORMANCE</span><h3>Revenue &amp; profit</h3></div><span class="chart-legend"><i></i> Revenue <i class="legend-profit"></i> Gross profit</span></div><div class="chart-wrap"><canvas id="revenue-chart" aria-label="Monthly revenue and gross profit chart"></canvas></div></article>
+          <article class="surface chart-card"><div class="card-heading"><div><span class="eyebrow">MENU MIX</span><h3>Top sellers</h3></div></div><div class="chart-wrap chart-pie-wrap"><canvas id="product-chart" aria-label="Product sales mix chart"></canvas></div><p class="chart-footnote">Revenue by item, year to date</p></article>
+          <article class="surface chart-card"><div class="card-heading"><div><span class="eyebrow">CASH FLOW</span><h3>Expenses by month</h3></div></div><div class="chart-wrap"><canvas id="expense-chart" aria-label="Monthly expenses chart"></canvas></div></article>
+        </div>
+      </section>
+      <section id="inventory" class="dashboard-section">
+        <div class="section-heading admin-section-heading"><div><span class="eyebrow">YOUR COUNTER, YOUR CALL</span><h2>Menu &amp; inventory<span class="accent-dot">.</span></h2></div></div>
+        <div class="inventory-layout">
+          <form id="product-form" class="surface editor-card">
+            <div class="card-heading"><div><span class="eyebrow" id="editor-eyebrow">ADD SOMETHING GOOD</span><h3 id="editor-title">New menu item</h3></div></div>
+            <input type="hidden" name="product_id" id="product-id">
+            <div class="form-grid">
+              <div class="field-span"><label for="product-name">Item name</label><input id="product-name" name="name" maxlength="100" placeholder="e.g. Honey oat latte" required></div>
+              <div><label for="product-category">Category</label><input id="product-category" name="category" maxlength="60" placeholder="Coffee & tea" required></div>
+              <div><label for="product-stock">Quantity in stock</label><input id="product-stock" name="stock" type="number" min="0" step="1" placeholder="0" required></div>
+              <div><label for="product-price">Selling price (₹)</label><input id="product-price" name="price" type="number" min="0" step="0.01" placeholder="0.00" required></div>
+              <div><label for="product-cost">Unit cost (₹)</label><input id="product-cost" name="cost" type="number" min="0" step="0.01" placeholder="0.00" required></div>
+              <div class="field-span"><label for="product-description">A little description</label><input id="product-description" name="description" maxlength="240" placeholder="What makes it special?"></div>
+              <div class="field-span"><label for="product-image">Display image <span class="muted">(JPG, PNG or WebP · max 5 MB)</span></label><input id="product-image" name="image" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><img id="image-preview" class="image-preview" alt="Selected menu item preview" hidden></div>
+            </div>
+            <div class="editor-actions"><button class="button button-primary" type="submit" id="save-product">Save menu item <span>↗</span></button><button class="button button-quiet" type="button" id="cancel-edit" hidden>Cancel edit</button></div>
+          </form>
+          <div class="surface table-card inventory-table-card"><div class="card-heading"><div><span class="eyebrow">LIVE MENU</span><h3>Your items</h3></div><span id="inventory-count" class="count-pill">0 items</span></div><div class="table-scroll"><table><thead><tr><th>ITEM</th><th>PRICE</th><th>COST</th><th>STOCK</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody id="products-table"></tbody></table></div></div>
+        </div>
+      </section>
+      <section id="sales" class="dashboard-section">
+        <div class="section-heading admin-section-heading"><div><span class="eyebrow">EVERY ORDER, ACCOUNTED FOR</span><h2>Recent sales<span class="accent-dot">.</span></h2></div></div>
+        <div class="surface table-card"><div class="table-scroll"><table><thead><tr><th>ORDER</th><th>CUSTOMER</th><th>ITEMS</th><th>OPERATOR</th><th>WHEN</th><th>TOTAL</th></tr></thead><tbody id="sales-table"></tbody></table></div></div>
+      </section>
+      <section id="payments" class="dashboard-section">
+        <div class="section-heading admin-section-heading"><div><span class="eyebrow">DIRECT UPI · MANUAL VERIFICATION</span><h2>Pending payments<span class="accent-dot">.</span></h2></div></div>
+        <div class="payment-admin-notice">Before confirming, check your UPI/bank app for the exact amount, payer and transaction reference. A customer screenshot or claim alone is not proof of payment. Pending QR orders expire after 15 minutes.</div>
+        <div class="surface table-card"><div class="table-scroll"><table><thead><tr><th>ORDER / CUSTOMER</th><th>ACCOUNT</th><th>ITEMS</th><th>AMOUNT</th><th>CREATED</th><th>UPI TRANSACTION REF</th><th></th></tr></thead><tbody id="pending-payments-table"></tbody></table></div></div>
+      </section>
+      <section id="expenses" class="dashboard-section">
+        <div class="section-heading admin-section-heading"><div><span class="eyebrow">KEEP THE BOOKS HONEST</span><h2>Expenses<span class="accent-dot">.</span></h2></div></div>
+        <div class="expense-layout">
+          <form id="expense-form" class="surface expense-form">
+            <div class="card-heading"><div><span class="eyebrow">LOG AN OUTGOING</span><h3>Record expense</h3></div></div>
+            <label for="expense-category">Category</label><input id="expense-category" maxlength="60" placeholder="e.g. Supplies, rent" required>
+            <label for="expense-description">Description</label><input id="expense-description" maxlength="200" placeholder="Optional note">
+            <div class="form-grid"><div><label for="expense-amount">Amount (₹)</label><input id="expense-amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></div><div><label for="expense-date">Date</label><input id="expense-date" type="date" required></div></div>
+            <button class="button button-primary button-wide" type="submit">Record expense <span>↗</span></button>
+          </form>
+          <div class="surface table-card"><div class="card-heading"><div><span class="eyebrow">RECENT OUTGOINGS</span><h3>Expense ledger</h3></div></div><div class="table-scroll"><table><thead><tr><th>DATE</th><th>CATEGORY</th><th>DESCRIPTION</th><th>AMOUNT</th><th>ACTIONS</th></tr></thead><tbody id="expenses-table"></tbody></table></div></div>
+        </div>
+      </section>
+      <section id="customers" class="dashboard-section">
+        <div class="section-heading admin-section-heading"><div><span class="eyebrow">THE PEOPLE BEHIND THE ORDERS</span><h2>Customers &amp; accounts<span class="accent-dot">.</span></h2></div></div>
+        <div class="surface customer-lookup">
+          <div class="card-heading"><div><span class="eyebrow">ACCOUNT RECORDS</span><h3>Find a customer</h3></div></div>
+          <form id="customer-search-form" class="customer-search">
+            <div><label for="customer-email">Customer email</label><input id="customer-email" type="email" maxlength="254" placeholder="customer@example.com" required></div>
+            <button class="button button-primary" type="submit">Search records <span>↗</span></button>
+          </form>
+          <p class="lookup-note">Shows account details and order history only. Passwords and customer sign-in access are never shared.</p>
+          <div id="customer-search-results" class="customer-search-results" aria-live="polite" hidden></div>
+        </div>
+        <div class="surface table-card"><div class="table-scroll"><table><thead><tr><th>NAME</th><th>EMAIL</th><th>ACCOUNT</th><th>ORDERS</th><th>TOTAL SPEND</th><th>JOINED</th></tr></thead><tbody id="users-table"></tbody></table></div></div>
+      </section>
+      <footer class="site-footer"><span>MEALIFY · STUDIO</span><span>Sales − item costs − expenses = net profit</span></footer>
+    </div>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>window.CAFE_CSRF = {{ csrf_token|tojson }};</script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='admin.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>

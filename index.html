@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10110f">
+  <title>Mealify · Start the cafe app</title>
+  <link rel="stylesheet" href="static/style.css">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("cafe-theme") || "dark";</script>
+  <style>
+    .launch-card { width: min(460px, calc(100% - 36px)); margin: 15vh auto; padding: 34px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+    .launch-card h1 { margin: 30px 0 8px; font-family: var(--display); font-size: 36px; font-weight: 500; }
+    .launch-card p { color: var(--muted); font-size: 13px; }
+    .launch-command { margin: 20px 0; padding: 12px; border-radius: 5px; background: var(--surface-raised); color: var(--accent); font-family: monospace; font-size: 12px; }
+    .launch-card .theme-toggle { float: right; }
+  </style>
+</head>
+<body>
+  <main class="launch-card">
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">◐ <span>Theme</span></button>
+    <a class="brand" href="http://127.0.0.1:5000/login"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><circle cx="20" cy="20" r="15.5"/><path d="M25.8 11.6c-7.9.4-12.1 4.1-12.1 9.2 0 3.8 2.8 6.7 6.3 6.7 5.2 0 8.5-6.1 5.8-15.9Z"/><path d="M15.2 25.3c2.6-3.8 5.8-6.8 9.5-9.2"/></svg></span><span class="brand-word">mealify<span class="brand-period">.</span></span></a>
+    <h1>A little cafe magic.</h1>
+    <p>The cafe app runs through its Python backend. Start it, then open the sign-in page.</p>
+    <div class="launch-command">python app.py</div>
+    <a class="button button-primary button-wide" href="http://127.0.0.1:5000/login">Open cafe app <span>↗</span></a>
+    <p>For the first administrator, run <span class="launch-command">python app.py --create-admin</span></p>
+  </main>
+  <script src="static/app.js" defer></script>
+</body>
+</html>

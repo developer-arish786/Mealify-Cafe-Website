@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10110f">
+  <title>Mealify · Cafe</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script>document.documentElement.dataset.theme = localStorage.getItem("cafe-theme") || "dark";</script>
+</head>
+
+<body class="shop-page">
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('home') }}"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" focusable="false"><circle cx="20" cy="20" r="15.5"/><path d="M25.8 11.6c-7.9.4-12.1 4.1-12.1 9.2 0 3.8 2.8 6.7 6.3 6.7 5.2 0 8.5-6.1 5.8-15.9Z"/><path d="M15.2 25.3c2.6-3.8 5.8-6.8 9.5-9.2"/></svg></span><span class="brand-word">mealify<span class="brand-period">.</span></span></a>
+    <nav class="topbar-actions">
+      <span class="user-greeting">A good day, {{ signed_in_user.username }}</span>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Toggle color theme">◐
+        <span>Theme</span></button>
+      <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="csrf_token"
+          value="{{ csrf_token }}"><button class="button button-quiet" type="submit">Sign out</button></form>
+    </nav>
+  </header>
+  <main class="shop-shell">
+    <section class="hero-banner">
+      <div class="hero-content">
+        <span class="eyebrow"><span class="status-dot"></span> YOUR NEIGHBORHOOD COFFEE HOUSE</span>
+        <h1>Made slowly.<br><em>Enjoyed fully.</em></h1>
+        <p>Small-batch coffee, comforting bites, and a moment that’s all yours.</p>
+        <a class="hero-link" href="#menu">Explore the menu <span>↓</span></a>
+      </div>
+      <div class="hero-stamp"><span>EST.</span><strong>20<br>24</strong><span>BREWED WITH CARE</span></div>
+      <div class="hero-orbit orbit-one"></div>
+      <div class="hero-orbit orbit-two"></div>
+    </section>
+    <div class="shop-layout">
+      <section class="menu-section" id="menu">
+        <div class="section-heading">
+          <div><span class="eyebrow">FROM OUR KITCHEN</span>
+            <h2>The good stuff<span class="accent-dot">.</span></h2>
+          </div>
+          <span class="menu-count" id="menu-count">Loading menu…</span>
+        </div>
+        <div id="menu-grid" class="menu-grid">
+          <div class="loading-card">Finding something delicious…</div>
+        </div>
+      </section>
+      <aside class="order-panel">
+        <div class="order-heading"><span class="eyebrow">MADE JUST FOR YOU</span>
+          <h2>Your order <span class="cart-badge" id="cart-count">0</span></h2>
+        </div>
+        <label for="customer-name">Name for the order</label>
+        <input id="customer-name" maxlength="100" placeholder="Your name" value="{{ signed_in_user.username }}">
+        <div class="cart-list" id="cart-items">
+          <div class="empty-cart"><span>＋</span>
+            <p>Your next favorite<br>starts here.</p><small>Add a little something from the menu.</small>
+          </div>
+        </div>
+        <div class="order-total"><span>Subtotal</span><strong id="cart-total">₹0.00</strong></div>
+        <button class="button button-primary button-wide checkout-button" id="checkout-button" type="button" disabled>Pay with UPI
+          <span>↗</span></button>
+        <p class="order-note" id="payment-config-note">Checking payment setup…</p>
+        <section class="payment-checkout" id="payment-checkout" aria-live="polite" hidden>
+          <div class="payment-checkout-heading">
+            <span class="eyebrow">UPI PAYMENT</span>
+            <h3>Scan &amp; pay</h3>
+            <p>Pay the exact amount in your UPI app. Your order is confirmed after the cafe verifies the transfer.</p>
+          </div>
+          <img class="payment-qr" id="payment-qr" alt="UPI payment QR code">
+          <strong class="payment-amount" id="payment-amount"></strong>
+          <span class="payment-vpa" id="payment-vpa"></span>
+          <a class="button button-primary button-wide upi-open-link" id="upi-open-link" href="#">Open a UPI app</a>
+          <p class="payment-status" id="payment-status"></p>
+          <div class="payment-actions">
+            <button class="button button-quiet" id="check-payment" type="button">Check status</button>
+            <button class="button button-quiet" id="cancel-payment" type="button">Cancel order</button>
+          </div>
+          <p class="payment-safety-note">Free direct UPI QR. Card payments are not enabled; this cafe app never asks for or stores card details.</p>
+        </section>
+        <div class="receipt" id="receipt" hidden></div>
+      </aside>
+    </div>
+    <footer class="site-footer"><span>MEALIFY · A LITTLE EVERYDAY MAGIC</span><span>Made for good days and slow mornings.</span></footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <input type="hidden" id="csrf-token" value="{{ csrf_token }}">
+  <script>window.CAFE_CSRF = document.getElementById("csrf-token").value;</script>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
