@@ -138,6 +138,10 @@ def initialize_database():
                 expense_date TEXT NOT NULL,
                 created_at TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS app_settings (
+                key TEXT PRIMARY KEY,
+                value TEXT NOT NULL
+            );
             """
         )
         db.execute(
@@ -163,11 +167,36 @@ def initialize_database():
 
 
 def upi_configuration():
-    upi_id = os.environ.get("MEALIFY_UPI_ID", "").strip()
+    with database() as db:
+        settings = {
+            row["key"]: row["value"]
+            for row in db.execute(
+                "SELECT key, value FROM app_settings WHERE key IN ('upi_id', 'merchant_name')"
+            )
+        }
+    upi_id = settings.get("upi_id", os.environ.get("MEALIFY_UPI_ID", "")).strip()
     if not UPI_ID_PATTERN.fullmatch(upi_id):
         return None
-    merchant_name = os.environ.get("MEALIFY_MERCHANT_NAME", "Mealify").strip() or "Mealify"
+    merchant_name = settings.get(
+        "merchant_name", os.environ.get("MEALIFY_MERCHANT_NAME", "Mealify")
+    ).strip() or "Mealify"
     return {"upi_id": upi_id, "merchant_name": merchant_name[:80]}
+
+
+def save_upi_configuration(upi_id, merchant_name=None):
+    upi_id = upi_id.strip()
+    if not UPI_ID_PATTERN.fullmatch(upi_id):
+        raise ValueError("Enter a valid merchant UPI ID.")
+    if merchant_name is None:
+        existing = upi_configuration()
+        merchant_name = existing["merchant_name"] if existing else "Mealify"
+    merchant_name = merchant_name.strip() or "Mealify"
+    with database() as db:
+        db.executemany(
+            """INSERT INTO app_settings (key, value) VALUES (?, ?)
+               ON CONFLICT(key) DO UPDATE SET value = excluded.value""",
+            (("upi_id", upi_id), ("merchant_name", merchant_name[:80])),
+        )
 
 
 def build_upi_uri(order):
@@ -1198,9 +1227,21 @@ def create_admin(email, password, username="Cafe Admin"):
 
 def main():
     parser = argparse.ArgumentParser(description="Run the cafe billing application.")
-    parser.add_argument("--create-admin", action="store_true", help="Create the first administrator account.")
+    commands = parser.add_mutually_exclusive_group()
+    commands.add_argument("--create-admin", action="store_true", help="Create the first administrator account.")
+    commands.add_argument("--set-upi-id", metavar="UPI_ID", help="Save or update the merchant UPI ID.")
+    parser.add_argument("--merchant-name", help="Merchant name to show in UPI payment details.")
     args = parser.parse_args()
+    if args.merchant_name and not args.set_upi_id:
+        parser.error("--merchant-name can only be used with --set-upi-id.")
     initialize_database()
+    if args.set_upi_id:
+        try:
+            save_upi_configuration(args.set_upi_id, args.merchant_name)
+        except ValueError as error:
+            raise SystemExit(f"Could not save UPI configuration: {error}") from error
+        print("Merchant UPI configuration saved.")
+        return
     if args.create_admin:
         email = input("Admin email: ").strip().lower()
         password = getpass("Admin password (12+ characters): ")

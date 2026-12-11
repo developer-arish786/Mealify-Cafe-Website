@@ -32,13 +32,13 @@ Admins can archive or unarchive menu items, or permanently remove them; historic
 
 This app can create a UPI intent QR locally without a payment gateway. It has no gateway integration or gateway processing fee; UPI/bank charges, if any, depend on the merchant account and provider. Direct UPI cannot report payment success to this app automatically, so an administrator must verify the exact amount and UPI/UTR reference in the cafe's bank or UPI app before recording a sale.
 
-Configure the cafe's real merchant UPI ID in the same PowerShell terminal that starts the app:
+Set or update the cafe's real merchant UPI ID once from PowerShell:
 
 ```powershell
-$env:MEALIFY_UPI_ID = "your-merchant-id@bank"
-$env:MEALIFY_MERCHANT_NAME = "Mealify"
-python app.py
+python app.py --set-upi-id "your-merchant-id@bank" --merchant-name "Mealify"
 ```
+
+The ID and merchant name are saved in `cafe.db`, so they remain configured when you launch `python app.py` again. To change either, run the command again; if `--merchant-name` is omitted, the current merchant name is kept. The `MEALIFY_UPI_ID` and `MEALIFY_MERCHANT_NAME` environment variables are still supported when no saved UPI ID exists.
 
 Do not use a sample or another person's UPI ID. The QR contains the configured VPA and exact order amount; customers can scan it with a compatible UPI app. Pending payments reserve stock for 15 minutes. Expired payments are shown in the admin panel for reconciliation; if money arrived after expiry but stock is unavailable, refund it manually rather than recording a sale.
 

@@ -279,6 +279,22 @@ class CafeAppTests(unittest.TestCase):
             )
         self.assertEqual(unavailable.status_code, 503)
 
+    def test_upi_configuration_persists_and_can_be_updated(self):
+        cafe.save_upi_configuration("first.cafe@upi", "First Cafe")
+        with patch.dict(os.environ, {"MEALIFY_UPI_ID": "", "MEALIFY_MERCHANT_NAME": ""}):
+            self.assertEqual(
+                cafe.upi_configuration(),
+                {"upi_id": "first.cafe@upi", "merchant_name": "First Cafe"},
+            )
+
+        cafe.save_upi_configuration("updated.cafe@upi", "Updated Cafe")
+        self.assertEqual(
+            cafe.upi_configuration(),
+            {"upi_id": "updated.cafe@upi", "merchant_name": "Updated Cafe"},
+        )
+        with self.assertRaises(ValueError):
+            cafe.save_upi_configuration("not-a-valid-upi-id")
+
     def test_expired_upi_order_releases_stock_and_late_payment_re_reserves_it(self):
         token = self.csrf_token()
         self.client.post(
